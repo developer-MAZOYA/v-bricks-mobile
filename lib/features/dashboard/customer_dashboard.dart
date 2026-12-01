@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/api/dashboard_api.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/models/models.dart';
 import '../../core/utils/formatters.dart';
+import '../../shared/widgets/dashboard_header.dart';
+import '../../shared/widgets/responsive_kpi_grid.dart';
 import '../../shared/widgets/kpi_card.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/order_tile.dart';
@@ -38,14 +41,23 @@ class _CustomerDashboardState extends ConsumerState<CustomerDashboard> {
     if (mounted) setState(() => _loading = false);
   }
 
-  String _customerName(int id) =>
-      _customers.firstWhere((c) => c.id == id, orElse: () => Customer(id: id, name: '#$id')).name;
+  String _customerName(int id) => _customers
+      .firstWhere(
+        (c) => c.id == id,
+        orElse: () => Customer(id: id, name: '#$id'),
+      )
+      .name;
 
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final theme = Theme.of(context);
-    final pending = _orders.where((o) => o.status != OrderStatus.paid && o.status != OrderStatus.cancelled).toList();
+    final pending = _orders
+        .where(
+          (o) =>
+              o.status != OrderStatus.paid && o.status != OrderStatus.cancelled,
+        )
+        .toList();
     final outstanding = _orders.fold(0.0, (s, o) => s + o.balance);
 
     return RefreshIndicator(
@@ -56,36 +68,52 @@ class _CustomerDashboardState extends ConsumerState<CustomerDashboard> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Hello, ${auth.user!.fullName.split(' ').first}',
-                          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 4),
-                      Text('Your orders and balance', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                    ],
+                  child: DashboardHeader(
+                    name: auth.user!.fullName.split(' ').first,
+                    subtitle: 'Your orders and balance',
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    childAspectRatio: 1.45,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: ResponsiveKpiGrid(
                     children: [
-                      KpiCard(label: 'Total orders', value: '${_orders.length}', tone: KpiTone.blue, icon: Icons.shopping_bag),
-                      KpiCard(label: 'Pending', value: '${pending.length}', tone: KpiTone.yellow, icon: Icons.pending_actions),
-                      KpiCard(label: 'Outstanding', value: tzs(outstanding), tone: outstanding > 0 ? KpiTone.red : KpiTone.green, icon: Icons.account_balance_wallet),
-                      KpiCard(label: 'Paid orders', value: '${_orders.where((o) => o.status == OrderStatus.paid).length}', tone: KpiTone.green, icon: Icons.check_circle),
+                      KpiCard(
+                        label: 'Total orders',
+                        value: '${_orders.length}',
+                        tone: KpiTone.blue,
+                        icon: Icons.shopping_bag,
+                      ),
+                      KpiCard(
+                        label: 'Pending',
+                        value: '${pending.length}',
+                        tone: KpiTone.yellow,
+                        icon: Icons.pending_actions,
+                      ),
+                      KpiCard(
+                        label: 'Outstanding',
+                        value: tzs(outstanding),
+                        tone: outstanding > 0 ? KpiTone.red : KpiTone.green,
+                        icon: Icons.account_balance_wallet,
+                      ),
+                      KpiCard(
+                        label: 'Paid orders',
+                        value:
+                            '${_orders.where((o) => o.status == OrderStatus.paid).length}',
+                        tone: KpiTone.green,
+                        icon: Icons.check_circle,
+                      ),
                     ],
                   ),
                 ),
                 if (outstanding > 0)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -95,15 +123,27 @@ class _CustomerDashboardState extends ConsumerState<CustomerDashboard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Outstanding balance',
-                              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onTertiaryContainer)),
+                          Text(
+                            'Outstanding balance',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onTertiaryContainer,
+                            ),
+                          ),
                           const SizedBox(height: 4),
-                          Text(tzs(outstanding),
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                  color: theme.colorScheme.onTertiaryContainer, fontWeight: FontWeight.bold)),
+                          Text(
+                            tzs(outstanding),
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: theme.colorScheme.onTertiaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           const SizedBox(height: 4),
-                          Text('Please settle at the office.',
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onTertiaryContainer)),
+                          Text(
+                            'Please settle at the office.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onTertiaryContainer,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -115,16 +155,29 @@ class _CustomerDashboardState extends ConsumerState<CustomerDashboard> {
                     child: Center(
                       child: Column(
                         children: [
-                          const Text('📦', style: TextStyle(fontSize: 48)),
+                          Icon(
+                            Icons.inventory_2_outlined,
+                            size: 48,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                           const SizedBox(height: 8),
-                          Text('No orders yet',
-                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                          Text(
+                            'No orders yet',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   )
                 else
-                  ..._orders.map((o) => OrderTile(order: o, customerName: _customerName(o.customerId))),
+                  ..._orders.map(
+                    (o) => OrderTile(
+                      order: o,
+                      customerName: _customerName(o.customerId),
+                    ),
+                  ),
                 const SizedBox(height: 32),
               ],
             ),
