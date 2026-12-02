@@ -1,0 +1,11 @@
+{
+  "name": "VBricks Management",
+  "short_name": "VBricks",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#16A34A",
+  "description": "VibratedBricks Industry Management System",
+  "orientation": "portrait-primary",
+  "icons": []
+}

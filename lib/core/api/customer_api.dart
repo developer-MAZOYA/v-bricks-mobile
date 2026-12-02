@@ -13,27 +13,34 @@ class CustomerApi {
     String? location,
     String? email,
   }) async {
-    final r = await ApiClient.dio.post('/api/v1/customers', data: {
-      'name': name,
-      if (phone != null && phone.isNotEmpty) 'phone': phone,
-      if (location != null && location.isNotEmpty) 'location': location,
-      if (email != null && email.isNotEmpty) 'email': email,
-    });
+    final r = await ApiClient.dio.post(
+      '/api/v1/customers',
+      data: {
+        'name': name,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
+        if (location != null && location.isNotEmpty) 'location': location,
+        if (email != null && email.isNotEmpty) 'email': email,
+      },
+    );
     return Customer.fromJson(r.data);
   }
 
-  Future<Customer> update(int id, {
+  Future<Customer> update(
+    int id, {
     required String name,
     String? phone,
     String? location,
     String? email,
   }) async {
-    final r = await ApiClient.dio.put('/api/v1/customers/$id', data: {
-      'name': name,
-      if (phone != null && phone.isNotEmpty) 'phone': phone,
-      if (location != null && location.isNotEmpty) 'location': location,
-      if (email != null && email.isNotEmpty) 'email': email,
-    });
+    final r = await ApiClient.dio.put(
+      '/api/v1/customers/$id',
+      data: {
+        'name': name,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
+        if (location != null && location.isNotEmpty) 'location': location,
+        if (email != null && email.isNotEmpty) 'email': email,
+      },
+    );
     return Customer.fromJson(r.data);
   }
 

@@ -1,0 +1,5 @@
+# Fill in and rename to key.properties (gitignored)
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=upload
+storeFile=/absolute/path/to/upload-keystore.jks

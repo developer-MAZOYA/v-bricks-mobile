@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "tz.co.vbricks.vbricks_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

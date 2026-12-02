@@ -12,9 +12,9 @@ class AuthUser {
   });
 
   factory AuthUser.fromTokenPayload(Map<String, dynamic> j) => AuthUser(
-        userId: j['uid'],
-        email: j['sub'],
-        fullName: j['name'] ?? '',
-        role: j['role'] ?? 'CUSTOMER',
-      );
+    userId: j['uid'],
+    email: j['sub'],
+    fullName: j['name'] ?? '',
+    role: j['role'] ?? 'CUSTOMER',
+  );
 }

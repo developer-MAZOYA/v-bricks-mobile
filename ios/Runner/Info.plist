@@ -79,5 +79,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+<key>NSCameraUsageDescription</key><string>VibratedBricks needs camera access to photograph receipts and stock.</string>
+<key>NSPhotoLibraryUsageDescription</key><string>VibratedBricks may save photos you take.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>VibratedBricks needs your location to navigate deliveries.</string>
+<key>NSFaceIDUsageDescription</key><string>VibratedBricks uses Face ID for secure sign-in.</string>
 </dict>
 </plist>

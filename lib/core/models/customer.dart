@@ -18,20 +18,22 @@ class Customer {
   });
 
   factory Customer.fromJson(Map<String, dynamic> j) => Customer(
-        id: j['id'],
-        name: j['name'] ?? '',
-        phone: j['phone'],
-        location: j['location'],
-        email: j['email'],
-        userId: j['userId'],
-        createdAt: j['createdAt'] != null ? DateTime.tryParse(j['createdAt']) : null,
-      );
+    id: j['id'],
+    name: j['name'] ?? '',
+    phone: j['phone'],
+    location: j['location'],
+    email: j['email'],
+    userId: j['userId'],
+    createdAt: j['createdAt'] != null
+        ? DateTime.tryParse(j['createdAt'])
+        : null,
+  );
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'phone': phone,
-        'location': location,
-        'email': email,
-        if (userId != null) 'userId': userId,
-      };
+    'name': name,
+    'phone': phone,
+    'location': location,
+    'email': email,
+    if (userId != null) 'userId': userId,
+  };
 }

@@ -8,7 +8,7 @@ class BrandColors {
   static const gold = Color(0xFFD5A64B);
   static const goldLight = Color(0xFFFAF1DC);
 
-  static const lightBackground = Color(0xFFF5F6F1);
+  static const lightBackground = Color(0xFFFFFFFF);
   static const lightSurface = Color(0xFFFFFFFF);
   static const lightSurfaceAlt = Color(0xFFEDF1EB);
 

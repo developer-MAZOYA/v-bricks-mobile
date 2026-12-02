@@ -18,14 +18,14 @@ class RawMaterial {
   });
 
   factory RawMaterial.fromJson(Map<String, dynamic> j) => RawMaterial(
-        id: j['id'],
-        name: j['name'],
-        materialTypeId: j['materialTypeId'],
-        unitId: j['unitId'],
-        reorderLevel: (j['reorderLevel'] ?? 0).toDouble(),
-        currentStock: (j['currentStock'] ?? 0).toDouble(),
-        lowStock: j['lowStock'] ?? false,
-      );
+    id: j['id'],
+    name: j['name'],
+    materialTypeId: j['materialTypeId'],
+    unitId: j['unitId'],
+    reorderLevel: (j['reorderLevel'] ?? 0).toDouble(),
+    currentStock: (j['currentStock'] ?? 0).toDouble(),
+    lowStock: j['lowStock'] ?? false,
+  );
 }
 
 class StockMovement {
@@ -46,11 +46,11 @@ class StockMovement {
   });
 
   factory StockMovement.fromJson(Map<String, dynamic> j) => StockMovement(
-        id: j['id'],
-        rawMaterialId: j['rawMaterialId'],
-        type: j['type'] ?? 'IN',
-        quantity: (j['quantity'] ?? 0).toDouble(),
-        reason: j['reason'],
-        movedOn: j['movedOn'] != null ? DateTime.tryParse(j['movedOn']) : null,
-      );
+    id: j['id'],
+    rawMaterialId: j['rawMaterialId'],
+    type: j['type'] ?? 'IN',
+    quantity: (j['quantity'] ?? 0).toDouble(),
+    reason: j['reason'],
+    movedOn: j['movedOn'] != null ? DateTime.tryParse(j['movedOn']) : null,
+  );
 }

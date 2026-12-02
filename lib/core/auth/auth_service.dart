@@ -1,12 +1,12 @@
-
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../api/api_client.dart';
+import '../native/fcm_registration.dart';
 import '../env.dart';
 import '../models/user.dart';
 import 'permissions.dart';
@@ -15,16 +15,9 @@ class AuthState {
   final AuthUser? user;
   final bool loading;
 
-  const AuthState({
-    this.user,
-    this.loading = false,
-  });
+  const AuthState({this.user, this.loading = false});
 
-  AuthState copyWith({
-    AuthUser? user,
-    bool? loading,
-    bool clearUser = false,
-  }) =>
+  AuthState copyWith({AuthUser? user, bool? loading, bool clearUser = false}) =>
       AuthState(
         user: clearUser ? null : (user ?? this.user),
         loading: loading ?? this.loading,
@@ -32,10 +25,9 @@ class AuthState {
 
   bool get isLoggedIn => user != null;
 
-  bool can(Permission p) =>
-      user == null
-          ? false
-          : (kRolePermissions[user!.role]?.contains(p) ?? false);
+  bool can(Permission p) => user == null
+      ? false
+      : (kRolePermissions[user!.role]?.contains(p) ?? false);
 
   bool canAny(Iterable<Permission> ps) => ps.any(can);
 }
@@ -51,11 +43,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   // Google Sign-In 7.x initialization.
   // Google Sign-In 7.x initialization.
-static final Future<void> _googleSignInInitialization =
-    GoogleSignIn.instance.initialize(
-  clientId: Env.googleIosClientId,
-  serverClientId: Env.googleClientId,
-);
+  static final Future<void> _googleSignInInitialization = GoogleSignIn.instance
+      .initialize(
+        clientId: Env.googleIosClientId,
+        serverClientId: Env.googleClientId,
+      );
 
   Future<void> _restore() async {
     final token = await _storage.read(key: _tokenKey);
@@ -66,33 +58,26 @@ static final Future<void> _googleSignInInitialization =
 
     if (user != null) {
       state = AuthState(user: user);
+      unawaited(FcmRegistration.register());
     }
   }
 
   // Email and password login.
-  Future<void> loginWithPassword(
-    String email,
-    String password,
-  ) async {
+  Future<void> loginWithPassword(String email, String password) async {
     state = state.copyWith(loading: true);
 
     try {
       final res = await ApiClient.dio.post(
         '/api/v1/users/login',
-        data: {
-          'email': email,
-          'password': password,
-        },
+        data: {'email': email, 'password': password},
       );
 
       final token = res.data['token'] as String;
 
-      await _storage.write(
-        key: _tokenKey,
-        value: token,
-      );
+      await _storage.write(key: _tokenKey, value: token);
 
       state = AuthState(user: _decodeToken(token));
+      unawaited(FcmRegistration.register());
     } finally {
       state = state.copyWith(loading: false);
     }
@@ -121,19 +106,15 @@ static final Future<void> _googleSignInInitialization =
 
       final res = await ApiClient.dio.post(
         '/api/v1/auth/google-mobile',
-        data: {
-          'idToken': idToken,
-        },
+        data: {'idToken': idToken},
       );
 
       final token = res.data['token'] as String;
 
-      await _storage.write(
-        key: _tokenKey,
-        value: token,
-      );
+      await _storage.write(key: _tokenKey, value: token);
 
       state = AuthState(user: _decodeToken(token));
+      unawaited(FcmRegistration.register());
     } finally {
       state = state.copyWith(loading: false);
     }
@@ -164,20 +145,15 @@ static final Future<void> _googleSignInInitialization =
         payload += '=';
       }
 
-      final decoded = utf8.decode(
-        base64Url.decode(payload),
-      );
+      final decoded = utf8.decode(base64Url.decode(payload));
 
-      return AuthUser.fromTokenPayload(
-        jsonDecode(decoded),
-      );
+      return AuthUser.fromTokenPayload(jsonDecode(decoded));
     } catch (_) {
       return null;
     }
   }
 }
 
-final authProvider =
-    StateNotifierProvider<AuthNotifier, AuthState>(
+final authProvider = StateNotifierProvider<AuthNotifier, AuthState>(
   (ref) => AuthNotifier(),
 );

@@ -14,10 +14,10 @@ class Payment {
   });
 
   factory Payment.fromJson(Map<String, dynamic> j) => Payment(
-        id: j['id'],
-        orderId: j['orderId'],
-        amount: (j['amount'] ?? 0).toDouble(),
-        paidOn: j['paidOn'] != null ? DateTime.tryParse(j['paidOn']) : null,
-        method: j['method'],
-      );
+    id: j['id'],
+    orderId: j['orderId'],
+    amount: (j['amount'] ?? 0).toDouble(),
+    paidOn: j['paidOn'] != null ? DateTime.tryParse(j['paidOn']) : null,
+    method: j['method'],
+  );
 }

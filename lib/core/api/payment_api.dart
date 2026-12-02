@@ -13,12 +13,15 @@ class PaymentApi {
     String? method,
     DateTime? paidOn,
   }) async {
-    final r = await ApiClient.dio.post('/api/v1/payments', data: {
-      'orderId': orderId,
-      'amount': amount,
-      if (method != null) 'method': method,
-      if (paidOn != null) 'paidOn': paidOn.toIso8601String().split('T').first,
-    });
+    final r = await ApiClient.dio.post(
+      '/api/v1/payments',
+      data: {
+        'orderId': orderId,
+        'amount': amount,
+        if (method != null) 'method': method,
+        if (paidOn != null) 'paidOn': paidOn.toIso8601String().split('T').first,
+      },
+    );
     return Payment.fromJson(r.data);
   }
 }

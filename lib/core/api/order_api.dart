@@ -1,9 +1,34 @@
 import '../api/api_client.dart';
 import '../models/models.dart';
+import '../native/offline_cache.dart';
 
 class OrderApi {
   Future<List<Order>> list() async {
-    final r = await ApiClient.dio.get('/api/v1/orders');
+    try {
+      final r = await ApiClient.dio.get('/api/v1/orders');
+      final list = (r.data as List).map((j) => Order.fromJson(j)).toList();
+      // Cache for offline
+      await OfflineCache.put('orders', (r.data as List));
+      return list;
+    } catch (_) {
+      // Serve from cache
+      final cached = OfflineCache.get('orders') as List?;
+      if (cached != null) {
+        return cached
+            .map((j) => Order.fromJson(j as Map<String, dynamic>))
+            .toList();
+      }
+      rethrow;
+    }
+  }
+
+  Future<List<Order>> mine() async {
+    final r = await ApiClient.dio.get('/api/v1/orders/mine');
+    return (r.data as List).map((j) => Order.fromJson(j)).toList();
+  }
+
+  Future<List<Order>> byDriver(int employeeId) async {
+    final r = await ApiClient.dio.get('/api/v1/orders/by-driver/$employeeId');
     return (r.data as List).map((j) => Order.fromJson(j)).toList();
   }
 
@@ -30,14 +55,18 @@ class OrderApi {
     int? driverId,
     required List<Map<String, dynamic>> items,
   }) async {
-    final r = await ApiClient.dio.post('/api/v1/orders', data: {
-      'customerId': customerId,
-      if (orderDate != null) 'orderDate': _iso(orderDate),
-      if (deliveryDate != null) 'deliveryDate': _iso(deliveryDate),
-      if (deliveryAddress != null && deliveryAddress.isNotEmpty) 'deliveryAddress': deliveryAddress,
-      if (driverId != null) 'driverId': driverId,
-      'items': items,
-    });
+    final r = await ApiClient.dio.post(
+      '/api/v1/orders',
+      data: {
+        'customerId': customerId,
+        if (orderDate != null) 'orderDate': _iso(orderDate),
+        if (deliveryDate != null) 'deliveryDate': _iso(deliveryDate),
+        if (deliveryAddress != null && deliveryAddress.isNotEmpty)
+          'deliveryAddress': deliveryAddress,
+        if (driverId != null) 'driverId': driverId,
+        'items': items,
+      },
+    );
     return Order.fromJson(r.data);
   }
 

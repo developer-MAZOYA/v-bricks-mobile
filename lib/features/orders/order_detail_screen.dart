@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/api/order_api.dart';
 import '../../core/api/customer_api.dart';
 import '../../core/api/payment_api.dart';
@@ -10,6 +11,7 @@ import '../../core/auth/permissions.dart';
 import '../../core/models/models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/kpi_card.dart';
+import '../../core/native/share_service.dart';
 
 class OrderDetailScreen extends ConsumerStatefulWidget {
   final int orderId;
@@ -63,17 +65,25 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   Color _statusColor(OrderStatus s) {
     final cs = Theme.of(context).colorScheme;
     switch (s) {
-      case OrderStatus.pending: return cs.tertiary;
-      case OrderStatus.inProduction: return cs.primary;
-      case OrderStatus.ready: return cs.secondary;
-      case OrderStatus.delivered: return const Color(0xFF16A34A);
-      case OrderStatus.paid: return const Color(0xFF16A34A);
-      case OrderStatus.cancelled: return cs.error;
+      case OrderStatus.pending:
+        return cs.tertiary;
+      case OrderStatus.inProduction:
+        return cs.primary;
+      case OrderStatus.ready:
+        return cs.secondary;
+      case OrderStatus.delivered:
+        return const Color(0xFF16A34A);
+      case OrderStatus.paid:
+        return const Color(0xFF16A34A);
+      case OrderStatus.cancelled:
+        return cs.error;
     }
   }
 
   Future<void> _openPaymentSheet() async {
-    final amountCtl = TextEditingController(text: _order!.balance.toStringAsFixed(0));
+    final amountCtl = TextEditingController(
+      text: _order!.balance.toStringAsFixed(0),
+    );
     String method = 'CASH';
     DateTime paidOn = DateTime.now();
     bool saving = false;
@@ -84,18 +94,25 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
           padding: EdgeInsets.only(
-            left: 16, right: 16, top: 16,
+            left: 16,
+            right: 16,
+            top: 16,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Record Payment',
-                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+              Text(
+                'Record Payment',
+                style: Theme.of(ctx).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 4),
-              Text('Outstanding: ${tzs(_order!.balance)}',
-                  style: Theme.of(ctx).textTheme.bodySmall),
+              Text(
+                'Outstanding: ${tzs(_order!.balance)}',
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
               const SizedBox(height: 16),
               TextField(
                 controller: amountCtl,
@@ -111,7 +128,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                 decoration: const InputDecoration(labelText: 'Method'),
                 items: const [
                   DropdownMenuItem(value: 'CASH', child: Text('Cash')),
-                  DropdownMenuItem(value: 'MOBILE_MONEY', child: Text('Mobile Money')),
+                  DropdownMenuItem(
+                    value: 'MOBILE_MONEY',
+                    child: Text('Mobile Money'),
+                  ),
                   DropdownMenuItem(value: 'BANK', child: Text('Bank')),
                   DropdownMenuItem(value: 'OTHER', child: Text('Other')),
                 ],
@@ -139,7 +159,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                 onPressed: saving
                     ? null
                     : () async {
-                        final amount = double.tryParse(amountCtl.text.trim()) ?? 0;
+                        final amount =
+                            double.tryParse(amountCtl.text.trim()) ?? 0;
                         if (amount <= 0) return;
                         setSheetState(() => saving = true);
                         try {
@@ -153,7 +174,9 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                         } catch (e) {
                           if (ctx.mounted) {
                             ScaffoldMessenger.of(ctx).showSnackBar(
-                              SnackBar(content: Text(ApiClient.errorMessage(e))),
+                              SnackBar(
+                                content: Text(ApiClient.errorMessage(e)),
+                              ),
                             );
                           }
                         } finally {
@@ -162,8 +185,13 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                       },
                 child: saving
                     ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
                     : const Text('Record Payment'),
               ),
             ],
@@ -182,7 +210,28 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     final o = _order;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Order #${widget.orderId}')),
+      appBar: AppBar(
+        title: Text('Order #${widget.orderId}'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share),
+            tooltip: 'Share receipt',
+            onPressed: () {
+              if (_order == null) return;
+              final names = <int, String>{};
+              for (final p in _products) {
+                names[p['id'] as int] = p['name'] as String;
+              }
+              ShareService.shareOrderReceipt(
+                order: _order!,
+                customerName: _customer?.name ?? 'Customer',
+                items: _items,
+                productNames: names,
+              );
+            },
+          ),
+        ],
+      ),
       body: _loading || o == null
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -193,19 +242,23 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Expanded(child: KpiCard(
-                          label: 'Total',
-                          value: tzs(o.totalAmount),
-                          tone: KpiTone.blue,
-                          icon: Icons.receipt_long,
-                        )),
+                        Expanded(
+                          child: KpiCard(
+                            label: 'Total',
+                            value: tzs(o.totalAmount),
+                            tone: KpiTone.blue,
+                            icon: Icons.receipt_long,
+                          ),
+                        ),
                         const SizedBox(width: 12),
-                        Expanded(child: KpiCard(
-                          label: 'Balance',
-                          value: tzs(o.balance),
-                          tone: o.balance > 0 ? KpiTone.red : KpiTone.green,
-                          icon: Icons.account_balance_wallet,
-                        )),
+                        Expanded(
+                          child: KpiCard(
+                            label: 'Balance',
+                            value: tzs(o.balance),
+                            tone: o.balance > 0 ? KpiTone.red : KpiTone.green,
+                            icon: Icons.account_balance_wallet,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -214,14 +267,21 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: _statusColor(o.status).withOpacity(0.15),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Text(orderStatusLabel(o.status),
-                              style: TextStyle(
-                                  color: _statusColor(o.status), fontWeight: FontWeight.w600)),
+                          child: Text(
+                            orderStatusLabel(o.status),
+                            style: TextStyle(
+                              color: _statusColor(o.status),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -233,10 +293,12 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     ListTile(
                       leading: const Icon(Icons.person),
                       title: Text(_customer!.name),
-                      subtitle: Text([
-                        if (_customer!.phone != null) _customer!.phone!,
-                        if (_customer!.location != null) _customer!.location!,
-                      ].join(' · ')),
+                      subtitle: Text(
+                        [
+                          if (_customer!.phone != null) _customer!.phone!,
+                          if (_customer!.location != null) _customer!.location!,
+                        ].join(' · '),
+                      ),
                     ),
 
                   // Dates
@@ -251,7 +313,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                       title: const Text('Delivery'),
                       subtitle: Text(dateFmt(o.deliveryDate)),
                     ),
-                  if (o.deliveryAddress != null && o.deliveryAddress!.isNotEmpty)
+                  if (o.deliveryAddress != null &&
+                      o.deliveryAddress!.isNotEmpty)
                     ListTile(
                       leading: const Icon(Icons.location_on),
                       title: const Text('Delivery address'),
@@ -261,18 +324,30 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   const Divider(),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    child: Text('Items', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'Items',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  ..._items.map((i) => ListTile(
-                        title: Text(_productName(i.productId)),
-                        subtitle: Text('${i.quantity} × ${tzs(i.unitPrice)}'),
-                        trailing: Text(tzs(i.subtotal),
-                            style: const TextStyle(fontWeight: FontWeight.bold)),
-                      )),
+                  ..._items.map(
+                    (i) => ListTile(
+                      title: Text(_productName(i.productId)),
+                      subtitle: Text('${i.quantity} × ${tzs(i.unitPrice)}'),
+                      trailing: Text(
+                        tzs(i.subtotal),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
                   if (_items.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(16),
-                      child: Text('No items', style: TextStyle(fontStyle: FontStyle.italic)),
+                      child: Text(
+                        'No items',
+                        style: TextStyle(fontStyle: FontStyle.italic),
+                      ),
                     ),
 
                   const Divider(),
@@ -281,8 +356,12 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text('Payments',
-                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                          child: Text(
+                            'Payments',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                         if (o.balance > 0 && auth.can(Permission.paymentRecord))
                           TextButton.icon(
@@ -293,15 +372,22 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                       ],
                     ),
                   ),
-                  ..._payments.map((p) => ListTile(
-                        leading: const Icon(Icons.receipt),
-                        title: Text(tzs(p.amount)),
-                        subtitle: Text('${p.method ?? '—'} · ${dateFmt(p.paidOn)}'),
-                      )),
+                  ..._payments.map(
+                    (p) => ListTile(
+                      leading: const Icon(Icons.receipt),
+                      title: Text(tzs(p.amount)),
+                      subtitle: Text(
+                        '${p.method ?? '—'} · ${dateFmt(p.paidOn)}',
+                      ),
+                    ),
+                  ),
                   if (_payments.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(16),
-                      child: Text('No payments yet', style: TextStyle(fontStyle: FontStyle.italic)),
+                      child: Text(
+                        'No payments yet',
+                        style: TextStyle(fontStyle: FontStyle.italic),
+                      ),
                     ),
                   const SizedBox(height: 48),
                 ],

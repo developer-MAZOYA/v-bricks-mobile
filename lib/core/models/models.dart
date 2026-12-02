@@ -5,3 +5,4 @@ export 'payment.dart';
 export 'user.dart';
 export 'supplier.dart';
 export 'purchase.dart';
+export 'invitation.dart';

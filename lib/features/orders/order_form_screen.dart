@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/api/order_api.dart';
 import '../../core/api/customer_api.dart';
 import '../../core/api/product_api.dart';
@@ -78,12 +79,17 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
       setState(() => _error = 'Please select a customer');
       return;
     }
-    final validItems = _items.where((l) => l.productId != null && l.quantity > 0).toList();
+    final validItems = _items
+        .where((l) => l.productId != null && l.quantity > 0)
+        .toList();
     if (validItems.isEmpty) {
       setState(() => _error = 'Add at least one item');
       return;
     }
-    setState(() { _saving = true; _error = null; });
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     try {
       final order = await orderApi.create(
         customerId: _customerId!,
@@ -91,16 +97,22 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
         deliveryDate: _deliveryDate,
         deliveryAddress: _addressCtl.text.trim(),
         items: validItems
-            .map((l) => {
-                  'productId': l.productId,
-                  'quantity': l.quantity,
-                  'unitPrice': l.unitPrice,
-                })
+            .map(
+              (l) => {
+                'productId': l.productId,
+                'quantity': l.quantity,
+                'unitPrice': l.unitPrice,
+              },
+            )
             .toList(),
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Order #${order.id} created · ${tzs(order.totalAmount)}')),
+          SnackBar(
+            content: Text(
+              'Order #${order.id} created · ${tzs(order.totalAmount)}',
+            ),
+          ),
         );
         context.go('/orders/${order.id}');
       }
@@ -146,7 +158,8 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_loading)
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     return Scaffold(
       appBar: AppBar(title: const Text('New Order')),
       body: Form(
@@ -161,10 +174,14 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                 prefixIcon: Icon(Icons.person_outline),
               ),
               items: _customers
-                  .map((c) => DropdownMenuItem(
-                        value: c.id,
-                        child: Text('${c.name}${c.phone != null ? ' · ${c.phone}' : ''}'),
-                      ))
+                  .map(
+                    (c) => DropdownMenuItem(
+                      value: c.id,
+                      child: Text(
+                        '${c.name}${c.phone != null ? ' · ${c.phone}' : ''}',
+                      ),
+                    ),
+                  )
                   .toList(),
               onChanged: (v) => setState(() => _customerId = v),
               validator: (v) => v == null ? 'Select a customer' : null,
@@ -190,7 +207,9 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.local_shipping),
               title: const Text('Delivery date'),
-              subtitle: Text(_deliveryDate == null ? 'Not set' : dateFmt(_deliveryDate)),
+              subtitle: Text(
+                _deliveryDate == null ? 'Not set' : dateFmt(_deliveryDate),
+              ),
               trailing: const Icon(Icons.arrow_forward_ios, size: 14),
               onTap: _pickDeliveryDate,
             ),
@@ -206,8 +225,11 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Items',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'Items',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 TextButton.icon(
                   icon: const Icon(Icons.add),
@@ -227,11 +249,15 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                     children: [
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(_productName(line.productId),
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text(line.productId == null
-                            ? 'Tap to choose product'
-                            : tzs(line.unitPrice)),
+                        title: Text(
+                          _productName(line.productId),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          line.productId == null
+                              ? 'Tap to choose product'
+                              : tzs(line.unitPrice),
+                        ),
                         trailing: IconButton(
                           icon: const Icon(Icons.delete_outline),
                           onPressed: () => setState(() => _items.removeAt(i)),
@@ -244,7 +270,9 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                             child: TextFormField(
                               initialValue: line.quantity.toStringAsFixed(0),
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(labelText: 'Quantity'),
+                              decoration: const InputDecoration(
+                                labelText: 'Quantity',
+                              ),
                               onChanged: (v) {
                                 line.quantity = double.tryParse(v) ?? 0;
                                 setState(() {});
@@ -256,7 +284,9 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                             child: TextFormField(
                               initialValue: line.unitPrice.toStringAsFixed(0),
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(labelText: 'Unit price'),
+                              decoration: const InputDecoration(
+                                labelText: 'Unit price',
+                              ),
                               onChanged: (v) {
                                 line.unitPrice = double.tryParse(v) ?? 0;
                                 setState(() {});
@@ -268,8 +298,10 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Text('Subtotal: ${tzs(line.subtotal)}',
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                        child: Text(
+                          'Subtotal: ${tzs(line.subtotal)}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),
@@ -285,15 +317,21 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
               ),
               child: Row(
                 children: [
-                  Text('Total',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    'Total',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const Spacer(),
-                  Text(tzs(_total),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.bold)),
+                  Text(
+                    tzs(_total),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -305,16 +343,26 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                   color: Theme.of(context).colorScheme.errorContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(_error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer)),
+                child: Text(
+                  _error!,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onErrorContainer,
+                  ),
+                ),
               ),
             ],
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _save,
               child: _saving
-                  ? const SizedBox(width: 20, height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Text('Create Order'),
             ),
             const SizedBox(height: 24),

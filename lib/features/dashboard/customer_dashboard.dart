@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/dashboard_api.dart';
+import '../../core/api/order_api.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/models/models.dart';
 import '../../core/utils/formatters.dart';
@@ -35,7 +36,11 @@ class _CustomerDashboardState extends ConsumerState<CustomerDashboard> {
         dashboardApi.orders(),
         dashboardApi.customers(),
       ]);
-      _orders = results[0] as List<Order>;
+      try {
+        _orders = await orderApi.mine();
+      } catch (_) {
+        _orders = [];
+      }
       _customers = results[1] as List<Customer>;
     } catch (_) {}
     if (mounted) setState(() => _loading = false);

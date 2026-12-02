@@ -1,32 +1,32 @@
 enum OrderStatus { pending, inProduction, ready, delivered, paid, cancelled }
 
 OrderStatus parseOrderStatus(String s) => switch (s.toUpperCase()) {
-      'PENDING' => OrderStatus.pending,
-      'IN_PRODUCTION' => OrderStatus.inProduction,
-      'READY' => OrderStatus.ready,
-      'DELIVERED' => OrderStatus.delivered,
-      'PAID' => OrderStatus.paid,
-      'CANCELLED' => OrderStatus.cancelled,
-      _ => OrderStatus.pending,
-    };
+  'PENDING' => OrderStatus.pending,
+  'IN_PRODUCTION' => OrderStatus.inProduction,
+  'READY' => OrderStatus.ready,
+  'DELIVERED' => OrderStatus.delivered,
+  'PAID' => OrderStatus.paid,
+  'CANCELLED' => OrderStatus.cancelled,
+  _ => OrderStatus.pending,
+};
 
 String orderStatusWire(OrderStatus s) => switch (s) {
-      OrderStatus.pending => 'PENDING',
-      OrderStatus.inProduction => 'IN_PRODUCTION',
-      OrderStatus.ready => 'READY',
-      OrderStatus.delivered => 'DELIVERED',
-      OrderStatus.paid => 'PAID',
-      OrderStatus.cancelled => 'CANCELLED',
-    };
+  OrderStatus.pending => 'PENDING',
+  OrderStatus.inProduction => 'IN_PRODUCTION',
+  OrderStatus.ready => 'READY',
+  OrderStatus.delivered => 'DELIVERED',
+  OrderStatus.paid => 'PAID',
+  OrderStatus.cancelled => 'CANCELLED',
+};
 
 String orderStatusLabel(OrderStatus s) => switch (s) {
-      OrderStatus.pending => 'Pending',
-      OrderStatus.inProduction => 'In Production',
-      OrderStatus.ready => 'Ready',
-      OrderStatus.delivered => 'Delivered',
-      OrderStatus.paid => 'Paid',
-      OrderStatus.cancelled => 'Cancelled',
-    };
+  OrderStatus.pending => 'Pending',
+  OrderStatus.inProduction => 'In Production',
+  OrderStatus.ready => 'Ready',
+  OrderStatus.delivered => 'Delivered',
+  OrderStatus.paid => 'Paid',
+  OrderStatus.cancelled => 'Cancelled',
+};
 
 class Order {
   final int id;
@@ -54,17 +54,21 @@ class Order {
   });
 
   factory Order.fromJson(Map<String, dynamic> j) => Order(
-        id: j['id'],
-        customerId: j['customerId'],
-        orderDate: j['orderDate'] != null ? DateTime.tryParse(j['orderDate']) : null,
-        deliveryDate: j['deliveryDate'] != null ? DateTime.tryParse(j['deliveryDate']) : null,
-        deliveryAddress: j['deliveryAddress'],
-        status: parseOrderStatus(j['status'] ?? 'PENDING'),
-        totalAmount: (j['totalAmount'] ?? 0).toDouble(),
-        amountPaid: (j['amountPaid'] ?? 0).toDouble(),
-        balance: (j['balance'] ?? 0).toDouble(),
-        driverId: j['driverId'],
-      );
+    id: j['id'],
+    customerId: j['customerId'],
+    orderDate: j['orderDate'] != null
+        ? DateTime.tryParse(j['orderDate'])
+        : null,
+    deliveryDate: j['deliveryDate'] != null
+        ? DateTime.tryParse(j['deliveryDate'])
+        : null,
+    deliveryAddress: j['deliveryAddress'],
+    status: parseOrderStatus(j['status'] ?? 'PENDING'),
+    totalAmount: (j['totalAmount'] ?? 0).toDouble(),
+    amountPaid: (j['amountPaid'] ?? 0).toDouble(),
+    balance: (j['balance'] ?? 0).toDouble(),
+    driverId: j['driverId'],
+  );
 }
 
 class OrderItem {
@@ -85,11 +89,11 @@ class OrderItem {
   });
 
   factory OrderItem.fromJson(Map<String, dynamic> j) => OrderItem(
-        id: j['id'],
-        orderId: j['orderId'],
-        productId: j['productId'],
-        quantity: (j['quantity'] ?? 0).toDouble(),
-        unitPrice: (j['unitPrice'] ?? 0).toDouble(),
-        subtotal: (j['subtotal'] ?? 0).toDouble(),
-      );
+    id: j['id'],
+    orderId: j['orderId'],
+    productId: j['productId'],
+    quantity: (j['quantity'] ?? 0).toDouble(),
+    unitPrice: (j['unitPrice'] ?? 0).toDouble(),
+    subtotal: (j['subtotal'] ?? 0).toDouble(),
+  );
 }

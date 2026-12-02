@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 class StockMovementFormScreen extends StatelessWidget {
   const StockMovementFormScreen({super.key});
   @override
