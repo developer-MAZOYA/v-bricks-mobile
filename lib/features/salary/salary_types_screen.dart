@@ -38,6 +38,8 @@ class _SalaryTypesScreenState extends ConsumerState<SalaryTypesScreen> {
 
     await showModalBottomSheet(
       context: context,
+      showDragHandle: true,
+      useSafeArea: true,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
@@ -145,11 +147,26 @@ class _SalaryTypesScreenState extends ConsumerState<SalaryTypesScreen> {
                       ],
                     )
                   : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                       itemCount: _items.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const SizedBox(height: 9),
                       itemBuilder: (_, i) {
                         final t = _items[i];
                         return ListTile(
+                          tileColor: Theme.of(context).colorScheme.surface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            side: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant
+                                  .withValues(alpha: 0.55),
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 7,
+                          ),
                           leading: CircleAvatar(
                             backgroundColor: Theme.of(context)
                                 .colorScheme

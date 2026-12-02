@@ -5,6 +5,7 @@ import '../env.dart';
 
 class ApiClient {
   static const _tokenKey = 'vb_token';
+  static const _biometricTokenKey = 'vb_biometric_token';
   static final _storage = const FlutterSecureStorage();
 
   static final Dio _dio = _createDio();
@@ -32,6 +33,7 @@ class ApiClient {
           // 401 → wipe token so next UI refresh shows login
           if (e.response?.statusCode == 401) {
             await _storage.delete(key: _tokenKey);
+            await _storage.delete(key: _biometricTokenKey);
           }
           handler.next(e);
         },
@@ -47,8 +49,9 @@ class ApiClient {
   static String errorMessage(Object e) {
     if (e is DioException) {
       final data = e.response?.data;
-      if (data is Map && data['message'] != null)
+      if (data is Map && data['message'] != null) {
         return data['message'].toString();
+      }
       return e.message ?? 'Network error';
     }
     return e.toString();

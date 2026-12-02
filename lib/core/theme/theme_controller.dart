@@ -12,10 +12,11 @@ class ThemeController extends StateNotifier<ThemeMode> {
 
   Future<void> _restore() async {
     final v = await _storage.read(key: _key);
-    if (v == 'dark')
+    if (v == 'dark') {
       state = ThemeMode.dark;
-    else if (v == 'light')
+    } else if (v == 'light') {
       state = ThemeMode.light;
+    }
   }
 
   Future<void> toggle() async {

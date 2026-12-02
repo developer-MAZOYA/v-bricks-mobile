@@ -12,6 +12,7 @@ import '../../shared/widgets/section_header.dart';
 
 class DriverDashboard extends ConsumerStatefulWidget {
   const DriverDashboard({super.key});
+
   @override
   ConsumerState<DriverDashboard> createState() => _DriverDashboardState();
 }
@@ -47,11 +48,151 @@ class _DriverDashboardState extends ConsumerState<DriverDashboard> {
       )
       .name;
 
+  Widget _deliveryDetail({
+    required BuildContext context,
+    required IconData icon,
+    required String text,
+  }) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _statusColor(BuildContext context, OrderStatus status) {
+    final colors = Theme.of(context).colorScheme;
+
+    switch (status) {
+      case OrderStatus.ready:
+        return colors.primary;
+      case OrderStatus.delivered:
+      case OrderStatus.paid:
+        return colors.tertiary;
+      case OrderStatus.cancelled:
+        return colors.error;
+      default:
+        return colors.secondary;
+    }
+  }
+
+  Widget _deliveryCard(Order order, BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final statusColor = _statusColor(context, order.status);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  height: 44,
+                  width: 44,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    Icons.local_shipping_outlined,
+                    color: colors.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Order #${order.id}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _customerName(order.customerId),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      orderStatusLabel(order.status),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: statusColor,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (order.deliveryAddress != null) ...[
+              const SizedBox(height: 14),
+              Divider(
+                height: 1,
+                color: colors.outlineVariant.withValues(alpha: 0.5),
+              ),
+              _deliveryDetail(
+                context: context,
+                icon: Icons.location_on_outlined,
+                text: order.deliveryAddress!,
+              ),
+            ],
+            _deliveryDetail(
+              context: context,
+              icon: Icons.calendar_today_outlined,
+              text: 'Delivery date: ${dateFmt(order.deliveryDate)}',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final uid = auth.user!.userId;
+
     final mine = _orders
         .where(
           (o) =>
@@ -60,7 +201,9 @@ class _DriverDashboardState extends ConsumerState<DriverDashboard> {
               o.status != OrderStatus.cancelled,
         )
         .toList();
+
     final ready = mine.where((o) => o.status == OrderStatus.ready).length;
+
     final inProgress = mine
         .where(
           (o) =>
@@ -69,23 +212,30 @@ class _DriverDashboardState extends ConsumerState<DriverDashboard> {
         )
         .length;
 
+    final completed = _orders
+        .where((o) => o.driverId == uid && o.status == OrderStatus.delivered)
+        .length;
+
     return RefreshIndicator(
       onRefresh: _load,
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 32),
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
                   child: DashboardHeader(
                     name: auth.user!.fullName.split(' ').first,
                     subtitle: 'Your deliveries',
                   ),
                 ),
+
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 8,
+                    vertical: 6,
                   ),
                   child: ResponsiveKpiGrid(
                     children: [
@@ -93,47 +243,100 @@ class _DriverDashboardState extends ConsumerState<DriverDashboard> {
                         label: 'Assigned',
                         value: '${mine.length}',
                         tone: KpiTone.blue,
-                        icon: Icons.assignment,
+                        icon: Icons.assignment_outlined,
                       ),
                       KpiCard(
                         label: 'Ready',
                         value: '$ready',
                         tone: KpiTone.green,
-                        icon: Icons.local_shipping,
+                        icon: Icons.local_shipping_outlined,
                       ),
                       KpiCard(
                         label: 'In progress',
                         value: '$inProgress',
                         tone: KpiTone.yellow,
-                        icon: Icons.pending_actions,
+                        icon: Icons.pending_actions_rounded,
                       ),
                       KpiCard(
                         label: 'Completed',
-                        value:
-                            '${_orders.where((o) => o.driverId == uid && o.status == OrderStatus.delivered).length}',
+                        value: '$completed',
                         tone: KpiTone.gray,
-                        icon: Icons.check_circle,
+                        icon: Icons.check_circle_outline_rounded,
                       ),
                     ],
                   ),
                 ),
-                SectionHeader(title: 'Deliveries'),
+
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+                  child: Row(
+                    children: [
+                      Expanded(child: SectionHeader(title: 'Your deliveries')),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${mine.length} active',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
                 if (mine.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Center(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 30,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.cardTheme.color,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: colors.outlineVariant.withValues(alpha: 0.5),
+                        ),
+                      ),
                       child: Column(
                         children: [
-                          Icon(
-                            Icons.local_shipping_outlined,
-                            size: 48,
-                            color: theme.colorScheme.onSurfaceVariant,
+                          Container(
+                            height: 62,
+                            width: 62,
+                            decoration: BoxDecoration(
+                              color: colors.primaryContainer,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.local_shipping_outlined,
+                              size: 30,
+                              color: colors.primary,
+                            ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 14),
                           Text(
                             'No deliveries assigned yet',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Your assigned deliveries will appear here when they are available.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              height: 1.5,
                             ),
                           ),
                         ],
@@ -141,92 +344,14 @@ class _DriverDashboardState extends ConsumerState<DriverDashboard> {
                     ),
                   )
                 else
-                  ...mine.map(
-                    (o) => Card(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Order #${o.id}',
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.primaryContainer,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(
-                                    orderStatusLabel(o.status),
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color:
-                                          theme.colorScheme.onPrimaryContainer,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _customerName(o.customerId),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            if (o.deliveryAddress != null) ...[
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.location_on,
-                                    size: 16,
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      o.deliveryAddress!,
-                                      style: theme.textTheme.bodySmall,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.event,
-                                  size: 16,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  dateFmt(o.deliveryDate),
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: mine
+                          .map((order) => _deliveryCard(order, context))
+                          .toList(),
                     ),
                   ),
-                const SizedBox(height: 32),
               ],
             ),
     );

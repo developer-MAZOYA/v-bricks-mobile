@@ -4,26 +4,38 @@ import 'package:local_auth/local_auth.dart';
 class BiometricService {
   static final _auth = LocalAuthentication();
   static final _storage = const FlutterSecureStorage();
-  static const _key = 'vb_biometric_email';
+
+  static const _emailKey = 'vb_biometric_email';
+  static const _tokenKey = 'vb_biometric_token';
 
   static Future<bool> isAvailable() async {
     try {
-      return await _auth.canCheckBiometrics;
+      final canCheck = await _auth.canCheckBiometrics;
+      if (!canCheck) return false;
+
+      final biometrics = await _auth.getAvailableBiometrics();
+      return biometrics.isNotEmpty;
     } catch (_) {
       return false;
     }
   }
 
-  static Future<void> enable(String email) async {
-    await _storage.write(key: _key, value: email);
+  static Future<void> enable(String email, String token) async {
+    await _storage.write(key: _emailKey, value: email);
+    await _storage.write(key: _tokenKey, value: token);
   }
 
   static Future<void> disable() async {
-    await _storage.delete(key: _key);
+    await _storage.delete(key: _emailKey);
+    await _storage.delete(key: _tokenKey);
   }
 
   static Future<String?> storedEmail() async {
-    return _storage.read(key: _key);
+    return _storage.read(key: _emailKey);
+  }
+
+  static Future<String?> storedToken() async {
+    return _storage.read(key: _tokenKey);
   }
 
   static Future<bool> authenticate() async {

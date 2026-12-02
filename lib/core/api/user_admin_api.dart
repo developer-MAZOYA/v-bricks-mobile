@@ -40,8 +40,8 @@ class UserAdminApi {
         if (fullName != null && fullName.isNotEmpty) 'fullName': fullName,
         if (email != null && email.isNotEmpty) 'email': email,
         if (password != null && password.isNotEmpty) 'password': password,
-        if (role != null) 'role': role,
-        if (active != null) 'active': active,
+        'role': ?role,
+        'active': ?active,
       },
     );
     return r.data as Map<String, dynamic>;

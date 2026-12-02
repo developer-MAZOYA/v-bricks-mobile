@@ -49,6 +49,8 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
 
     await showModalBottomSheet(
       context: context,
+      showDragHandle: true,
+      useSafeArea: true,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
@@ -91,7 +93,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: role,
+                  initialValue: role,
                   decoration: const InputDecoration(labelText: 'Role *'),
                   items: _roles
                       .map((r) => DropdownMenuItem(value: r, child: Text(r)))
@@ -223,12 +225,27 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
                       ],
                     )
                   : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                       itemCount: _items.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const SizedBox(height: 9),
                       itemBuilder: (_, i) {
                         final u = _items[i];
                         final active = u['active'] ?? true;
                         return ListTile(
+                          tileColor: Theme.of(context).colorScheme.surface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            side: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant
+                                  .withValues(alpha: 0.55),
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 7,
+                          ),
                           leading: CircleAvatar(
                             backgroundColor: active
                                 ? Theme.of(context).colorScheme.primaryContainer

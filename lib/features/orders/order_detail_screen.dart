@@ -124,7 +124,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: method,
+                initialValue: method,
                 decoration: const InputDecoration(labelText: 'Method'),
                 items: const [
                   DropdownMenuItem(value: 'CASH', child: Text('Cash')),
@@ -272,7 +272,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: _statusColor(o.status).withOpacity(0.15),
+                            color: _statusColor(o.status)
+                                .withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(

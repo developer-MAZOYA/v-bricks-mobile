@@ -22,7 +22,7 @@ class ProductionBatchApi {
         if (wastageQty > 0) 'wastageQty': wastageQty,
         if (wastageReason != null && wastageReason.isNotEmpty)
           'wastageReason': wastageReason,
-        if (productionCost != null) 'productionCost': productionCost,
+        'productionCost': ?productionCost,
         if (producedOn != null)
           'producedOn': producedOn.toIso8601String().split('T').first,
       },

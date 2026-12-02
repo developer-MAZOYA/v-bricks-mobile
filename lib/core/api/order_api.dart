@@ -63,7 +63,7 @@ class OrderApi {
         if (deliveryDate != null) 'deliveryDate': _iso(deliveryDate),
         if (deliveryAddress != null && deliveryAddress.isNotEmpty)
           'deliveryAddress': deliveryAddress,
-        if (driverId != null) 'driverId': driverId,
+        'driverId': ?driverId,
         'items': items,
       },
     );

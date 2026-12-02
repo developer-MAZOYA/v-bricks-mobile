@@ -34,15 +34,28 @@ class KpiCard extends StatelessWidget {
     };
 
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.96, end: 1),
-      duration: const Duration(milliseconds: 360),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 550),
       curve: Curves.easeOutCubic,
-      builder: (context, scale, child) =>
-          Transform.scale(scale: scale, child: child),
+      builder: (context, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - progress)),
+          child: Transform.scale(scale: 0.97 + (0.03 * progress), child: child),
+        ),
+      ),
       child: Card(
-        clipBehavior: Clip.antiAlias,
         margin: EdgeInsets.zero,
-        child: Padding(
+        clipBehavior: Clip.antiAlias,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(
+                color: foreground.withValues(alpha: 0.75),
+                width: 3,
+              ),
+            ),
+          ),
           padding: const EdgeInsets.all(15),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,46 +71,43 @@ class KpiCard extends StatelessWidget {
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
-                        height: 1.2,
+                        height: 1.25,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 7),
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 37,
+                    height: 37,
                     decoration: BoxDecoration(
-                      color: foreground.withValues(alpha: isDark ? 0.18 : 0.11),
-                      borderRadius: BorderRadius.circular(11),
+                      color: foreground.withValues(alpha: isDark ? 0.18 : 0.10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(icon, size: 19, color: foreground),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Text(
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
+                  letterSpacing: -0.7,
                   height: 1.1,
                 ),
               ),
-              if (hint != null && hint!.isNotEmpty) ...[
-                const SizedBox(height: 5),
-                Text(
-                  hint!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 11,
-                  ),
+              const SizedBox(height: 5),
+              Text(
+                hint != null && hint!.isNotEmpty ? hint! : ' ',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontSize: 11,
                 ),
-              ] else
-                const SizedBox(height: 18),
+              ),
             ],
           ),
         ),

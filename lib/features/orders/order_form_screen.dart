@@ -30,7 +30,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
 
   List<Customer> _customers = [];
   List<dynamic> _products = [];
-  List<_Line> _items = [_Line()];
+  final List<_Line> _items = [_Line()];
 
   int? _customerId;
   DateTime _orderDate = DateTime.now();
@@ -56,7 +56,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
         productApi.list(),
       ]);
       _customers = results[0] as List<Customer>;
-      _products = results[1] as List<dynamic>;
+      _products = results[1];
     } catch (_) {}
     if (mounted) setState(() => _loading = false);
   }
@@ -158,17 +158,19 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading)
+    if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('New Order')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
           children: [
             DropdownButtonFormField<int>(
-              value: _customerId,
+              initialValue: _customerId,
               decoration: const InputDecoration(
                 labelText: 'Customer *',
                 prefixIcon: Icon(Icons.person_outline),

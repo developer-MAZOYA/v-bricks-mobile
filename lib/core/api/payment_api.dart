@@ -18,7 +18,7 @@ class PaymentApi {
       data: {
         'orderId': orderId,
         'amount': amount,
-        if (method != null) 'method': method,
+        'method': ?method,
         if (paidOn != null) 'paidOn': paidOn.toIso8601String().split('T').first,
       },
     );

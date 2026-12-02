@@ -7,6 +7,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../api/api_client.dart';
 import '../native/fcm_registration.dart';
+import '../native/biometric_service.dart';
 import '../env.dart';
 import '../models/user.dart';
 import 'permissions.dart';
@@ -117,6 +118,70 @@ class AuthNotifier extends StateNotifier<AuthState> {
       unawaited(FcmRegistration.register());
     } finally {
       state = state.copyWith(loading: false);
+    }
+  }
+
+  // Save the current authenticated token for biometric sign-in.
+  Future<void> enableBiometricLogin() async {
+    final user = state.user;
+    if (user == null) {
+      throw Exception('You must be signed in to enable biometric login');
+    }
+
+    final token = await _storage.read(key: _tokenKey);
+    if (token == null ||
+        token.isEmpty ||
+        _decodeToken(token) == null ||
+        _isTokenExpired(token)) {
+      throw Exception('Your session is invalid. Please sign in again.');
+    }
+
+    await BiometricService.enable(user.email, token);
+  }
+
+  // Restore the authenticated session after successful biometric verification.
+  Future<void> loginWithBiometricToken(String token) async {
+    state = state.copyWith(loading: true);
+
+    try {
+      final user = _decodeToken(token);
+
+      if (user == null || _isTokenExpired(token)) {
+        await BiometricService.disable();
+        throw Exception(
+          'Your saved sign-in has expired. Please sign in with your password.',
+        );
+      }
+
+      await _storage.write(key: _tokenKey, value: token);
+
+      state = AuthState(user: user);
+      unawaited(FcmRegistration.register());
+    } finally {
+      state = state.copyWith(loading: false);
+    }
+  }
+
+  bool _isTokenExpired(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return true;
+
+      var payload = parts[1];
+      while (payload.length % 4 != 0) {
+        payload += '=';
+      }
+
+      final claims = jsonDecode(
+        utf8.decode(base64Url.decode(payload)),
+      ) as Map<String, dynamic>;
+
+      final exp = claims['exp'];
+      if (exp is! num) return true;
+
+      return DateTime.now().millisecondsSinceEpoch >= exp * 1000;
+    } catch (_) {
+      return true;
     }
   }
 

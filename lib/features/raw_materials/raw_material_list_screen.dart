@@ -338,74 +338,96 @@ class _RawMaterialListScreenState extends ConsumerState<RawMaterialListScreen> {
     final colors = theme.colorScheme;
     final lowStock = material.lowStock;
     final statusColor = lowStock ? colors.error : colors.primary;
+    final maximum = (material.reorderLevel * 2)
+        .clamp(1.0, double.infinity)
+        .toDouble();
+    final stockRatio = (material.currentStock / maximum)
+        .clamp(0.0, 1.0)
+        .toDouble();
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: canAdjust ? () => _openMovementSheet(material) : null,
         child: Padding(
-          padding: const EdgeInsets.all(15),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       color: lowStock
                           ? colors.errorContainer
                           : colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(13),
+                      borderRadius: BorderRadius.circular(15),
                     ),
                     child: Icon(
                       lowStock
-                          ? Icons.warning_amber_rounded
+                          ? Icons.inventory_rounded
                           : Icons.inventory_2_rounded,
                       color: lowStock
                           ? colors.onErrorContainer
                           : colors.onPrimaryContainer,
+                      size: 23,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 13),
                   Expanded(
-                    child: Text(
-                      material.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          material.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Row(
+                          children: [
+                            Icon(
+                              lowStock
+                                  ? Icons.warning_amber_rounded
+                                  : Icons.check_circle_rounded,
+                              size: 14,
+                              color: statusColor,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              lowStock ? 'Needs restocking' : 'Stock healthy',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: statusColor,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  if (lowStock)
+                  if (canAdjust)
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: colors.errorContainer,
-                        borderRadius: BorderRadius.circular(20),
+                        color: colors.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Text(
-                        'LOW STOCK',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onErrorContainer,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      child: Icon(
+                        Icons.tune_rounded,
+                        color: colors.primary,
+                        size: 19,
                       ),
-                    )
-                  else
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: colors.onSurfaceVariant,
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -414,17 +436,17 @@ class _RawMaterialListScreenState extends ConsumerState<RawMaterialListScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'CURRENT STOCK',
+                          'AVAILABLE STOCK',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colors.onSurfaceVariant,
-                            letterSpacing: 0.6,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: 0.7,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text(
                           _quantity(material.currentStock),
-                          style: theme.textTheme.headlineSmall?.copyWith(
+                          style: theme.textTheme.headlineMedium?.copyWith(
                             color: lowStock ? colors.error : colors.onSurface,
                             fontWeight: FontWeight.w800,
                           ),
@@ -439,46 +461,45 @@ class _RawMaterialListScreenState extends ConsumerState<RawMaterialListScreen> {
                         'REORDER LEVEL',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
-                          letterSpacing: 0.4,
                           fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 6),
                       Text(
                         _quantity(material.reorderLevel),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Divider(height: 1, color: colors.outlineVariant),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: LinearProgressIndicator(
+                  value: stockRatio,
+                  minHeight: 7,
+                  backgroundColor: colors.surfaceContainerHighest,
+                  color: statusColor,
+                ),
+              ),
+              const SizedBox(height: 13),
               Row(
                 children: [
-                  Icon(
-                    lowStock
-                        ? Icons.priority_high_rounded
-                        : Icons.check_circle_outline_rounded,
-                    size: 16,
-                    color: statusColor,
-                  ),
-                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       lowStock
-                          ? 'Restocking attention required'
-                          : 'Stock level is healthy',
+                          ? 'Below the recommended stock level'
+                          : 'Sufficient stock available',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: statusColor,
-                        fontWeight: FontWeight.w600,
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ),
-                  if (canAdjust)
+                  if (canAdjust) ...[
                     Text(
                       'Adjust stock',
                       style: theme.textTheme.labelMedium?.copyWith(
@@ -486,6 +507,13 @@ class _RawMaterialListScreenState extends ConsumerState<RawMaterialListScreen> {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
+                    const SizedBox(width: 3),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 15,
+                      color: colors.primary,
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -520,55 +548,118 @@ class _RawMaterialListScreenState extends ConsumerState<RawMaterialListScreen> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  colors.primary,
+                  Color.lerp(colors.primary, colors.tertiary, 0.35)!,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(22),
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    _summaryCard(
-                      label: 'Total materials',
-                      value: '${_materials.length}',
-                      icon: Icons.inventory_2_outlined,
-                      color: colors.primary,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'INVENTORY CONTROL',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.75),
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.1,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Know what you have.',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Monitor material levels and keep production moving.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(width: 10),
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                      child: const Icon(
+                        Icons.warehouse_rounded,
+                        color: Colors.white,
+                        size: 27,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 19),
+                Row(
+                  children: [
+                    _summaryCard(
+                      label: 'Materials',
+                      value: '${_materials.length}',
+                      icon: Icons.inventory_2_rounded,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 9),
                     _summaryCard(
                       label: 'Low stock',
                       value: '$lowStockCount',
                       icon: Icons.warning_amber_rounded,
-                      color: colors.error,
+                      color: Colors.orange.shade300,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 9),
                     _summaryCard(
                       label: 'Healthy',
                       value: '$healthyCount',
-                      icon: Icons.check_circle_outline_rounded,
-                      color: colors.primary,
+                      icon: Icons.check_circle_rounded,
+                      color: Colors.lightGreenAccent.shade100,
                     ),
                   ],
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  onChanged: (value) => setState(() => _search = value.trim()),
-                  decoration: InputDecoration(
-                    hintText: 'Search raw materials',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _search.isNotEmpty
-                        ? IconButton(
-                            tooltip: 'Clear search',
-                            onPressed: () => setState(() => _search = ''),
-                            icon: const Icon(Icons.close_rounded),
-                          )
-                        : null,
-                    filled: true,
-                    isDense: true,
-                  ),
                 ),
               ],
             ),
           ),
-          Divider(height: 1, color: colors.outlineVariant),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 13),
+            child: TextField(
+              onChanged: (value) => setState(() => _search = value.trim()),
+              decoration: InputDecoration(
+                hintText: 'Search raw materials',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _search.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () => setState(() => _search = ''),
+                        icon: const Icon(Icons.close_rounded),
+                      )
+                    : null,
+                filled: true,
+                isDense: true,
+              ),
+            ),
+          ),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
@@ -577,33 +668,29 @@ class _RawMaterialListScreenState extends ConsumerState<RawMaterialListScreen> {
                     child: _error != null
                         ? ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(28),
                             children: [
-                              const SizedBox(height: 90),
+                              const SizedBox(height: 65),
                               Icon(
                                 Icons.cloud_off_rounded,
-                                size: 46,
+                                size: 48,
                                 color: colors.error,
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 15),
                               Center(
                                 child: Text(
                                   'Could not load stock',
                                   style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 32,
-                                ),
-                                child: Text(
-                                  _error!,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
+                              Text(
+                                _error!,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
                                 ),
                               ),
                               const SizedBox(height: 18),
@@ -619,32 +706,34 @@ class _RawMaterialListScreenState extends ConsumerState<RawMaterialListScreen> {
                         : materials.isEmpty
                         ? ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(28),
                             children: [
-                              const SizedBox(height: 90),
+                              const SizedBox(height: 65),
                               Icon(
                                 _search.isEmpty
                                     ? Icons.inventory_2_outlined
                                     : Icons.search_off_rounded,
-                                size: 48,
+                                size: 52,
                                 color: colors.onSurfaceVariant,
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 15),
                               Center(
                                 child: Text(
                                   _search.isEmpty
                                       ? 'No raw materials yet'
                                       : 'No matching materials',
                                   style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 7),
                               Center(
                                 child: Text(
                                   _search.isEmpty
-                                      ? 'Materials will appear here when added.'
-                                      : 'Try another material name.',
+                                      ? 'Your materials will appear here when added.'
+                                      : 'Try searching with another material name.',
+                                  textAlign: TextAlign.center,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
                                   ),
@@ -654,26 +743,26 @@ class _RawMaterialListScreenState extends ConsumerState<RawMaterialListScreen> {
                           )
                         : ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
+                            padding: const EdgeInsets.fromLTRB(16, 5, 16, 30),
                             children: [
                               Padding(
                                 padding: const EdgeInsets.only(
                                   left: 2,
                                   right: 2,
-                                  bottom: 12,
+                                  bottom: 13,
                                 ),
                                 child: Row(
                                   children: [
                                     Text(
-                                      'Stock overview',
-                                      style: theme.textTheme.titleSmall
+                                      'Your materials',
+                                      style: theme.textTheme.titleMedium
                                           ?.copyWith(
                                             fontWeight: FontWeight.w800,
                                           ),
                                     ),
                                     const Spacer(),
                                     Text(
-                                      '${materials.length} materials',
+                                      '${materials.length} items',
                                       style: theme.textTheme.labelMedium
                                           ?.copyWith(
                                             color: colors.onSurfaceVariant,

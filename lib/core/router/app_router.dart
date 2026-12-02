@@ -15,6 +15,7 @@ import '../../features/suppliers/supplier_list_screen.dart';
 import '../../features/purchases/purchase_list_screen.dart';
 import '../../features/purchases/purchase_form_screen.dart';
 import '../../features/stock_movements/stock_movement_list_screen.dart';
+import '../../features/stock_movements/stock_movement_form_screen.dart';
 import '../../features/production_batches/production_batch_list_screen.dart';
 import '../../features/employees/employee_list_screen.dart';
 import '../../features/drivers/driver_list_screen.dart';
@@ -40,18 +41,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
         routes: [
           GoRoute(
             path: '/dashboard',
-            builder: (_, __) => const DashboardRouter(),
+            builder: (_, _) => const DashboardRouter(),
           ),
-          GoRoute(path: '/orders', builder: (_, __) => const OrderListScreen()),
+          GoRoute(path: '/orders', builder: (_, _) => const OrderListScreen()),
           GoRoute(
             path: '/orders/new',
-            builder: (_, __) => const OrderFormScreen(),
+            builder: (_, _) => const OrderFormScreen(),
           ),
           GoRoute(
             path: '/orders/:id',
@@ -62,63 +63,67 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/customers',
-            builder: (_, __) => const CustomerListScreen(),
+            builder: (_, _) => const CustomerListScreen(),
           ),
           GoRoute(
             path: '/raw-materials',
-            builder: (_, __) => const RawMaterialListScreen(),
+            builder: (_, _) => const RawMaterialListScreen(),
           ),
           GoRoute(
             path: '/products',
-            builder: (_, __) => const ProductListScreen(),
+            builder: (_, _) => const ProductListScreen(),
           ),
           GoRoute(
             path: '/suppliers',
-            builder: (_, __) => const SupplierListScreen(),
+            builder: (_, _) => const SupplierListScreen(),
           ),
           GoRoute(
             path: '/purchases',
-            builder: (_, __) => const PurchaseListScreen(),
+            builder: (_, _) => const PurchaseListScreen(),
           ),
           GoRoute(
             path: '/purchases/new',
-            builder: (_, __) => const PurchaseFormScreen(),
+            builder: (_, _) => const PurchaseFormScreen(),
           ),
           GoRoute(
             path: '/stock-movements',
-            builder: (_, __) => const StockMovementListScreen(),
+            builder: (_, _) => const StockMovementListScreen(),
+          ),
+          GoRoute(
+            path: '/stock-movements/new',
+            builder: (_, _) => const StockMovementFormScreen(),
           ),
           GoRoute(
             path: '/production-batches',
-            builder: (_, __) => const ProductionBatchListScreen(),
+            builder: (_, _) => const ProductionBatchListScreen(),
           ),
           GoRoute(
             path: '/employees',
-            builder: (_, __) => const EmployeeListScreen(),
+            builder: (_, _) => const EmployeeListScreen(),
           ),
           GoRoute(
             path: '/drivers',
-            builder: (_, __) => const DriverListScreen(),
+            builder: (_, _) => const DriverListScreen(),
           ),
           GoRoute(
             path: '/salary-types',
-            builder: (_, __) => const SalaryTypesScreen(),
+            builder: (_, _) => const SalaryTypesScreen(),
           ),
           GoRoute(
             path: '/salary-payments',
-            builder: (_, __) => const SalaryPaymentScreen(),
+            builder: (_, _) => const SalaryPaymentScreen(),
           ),
           GoRoute(
             path: '/expenses',
-            builder: (_, __) => const ExpenseListScreen(),
+            builder: (_, _) => const ExpenseListScreen(),
           ),
-          GoRoute(path: '/users', builder: (_, __) => const UserListScreen()),
+          GoRoute(path: '/users', builder: (_, _) => const UserListScreen()),
           GoRoute(
             path: '/invitations',
-            builder: (_, __) => const InvitationListScreen(),
+            builder: (_, _) => const InvitationListScreen(),
           ),
-          GoRoute(path: '/more', builder: (_, __) => const MoreScreen()),
-          GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
+          GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
+          GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
         ],
       ),
     ],
@@ -134,6 +139,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 class _AuthRefresh extends ChangeNotifier {
   _AuthRefresh(Ref ref) {
-    ref.listen<AuthState>(authProvider, (_, __) => notifyListeners());
+    ref.listen<AuthState>(authProvider, (_, _) => notifyListeners());
   }
 }

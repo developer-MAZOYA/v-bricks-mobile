@@ -158,16 +158,25 @@ class _SupplierListScreenState extends ConsumerState<SupplierListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Suppliers'),
+        title: const Text(
+          'Suppliers',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(70),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search suppliers',
-                prefixIcon: Icon(Icons.search),
-                isDense: true,
+              decoration: InputDecoration(
+                hintText: 'Search suppliers...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.45),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide.none,
+                ),
               ),
               onChanged: (v) => setState(() => _search = v),
             ),
@@ -187,30 +196,58 @@ class _SupplierListScreenState extends ConsumerState<SupplierListScreen> {
                     )
                   : ListView.separated(
                       itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const SizedBox(height: 9),
                       itemBuilder: (_, i) {
                         final s = filtered[i];
-                        return ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerHighest,
-                            child: const Icon(Icons.business_outlined),
+                        return Card(
+                          margin: EdgeInsets.zero,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            side: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant
+                                  .withValues(alpha: 0.65),
+                            ),
                           ),
-                          title: Text(
-                            s['name'] as String,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 7,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            leading: CircleAvatar(
+                              radius: 24,
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer,
+                              child: Icon(
+                                Icons.business_rounded,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onPrimaryContainer,
+                              ),
+                            ),
+                            title: Text(
+                              s['name'] as String,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              [
+                                if (s['phone'] != null) s['phone'] as String,
+                                if (s['location'] != null)
+                                  s['location'] as String,
+                              ].join(' · '),
+                            ),
+                            onTap: auth.can(Permission.supplierUpdate)
+                                ? () => _openForm(s)
+                                : null,
                           ),
-                          subtitle: Text(
-                            [
-                              if (s['phone'] != null) s['phone'] as String,
-                              if (s['location'] != null)
-                                s['location'] as String,
-                            ].join(' · '),
-                          ),
-                          onTap: auth.can(Permission.supplierUpdate)
-                              ? () => _openForm(s)
-                              : null,
                         );
                       },
                     ),
@@ -219,7 +256,10 @@ class _SupplierListScreenState extends ConsumerState<SupplierListScreen> {
           ? FloatingActionButton.extended(
               onPressed: () => _openForm(),
               icon: const Icon(Icons.add),
-              label: const Text('New Supplier'),
+              label: const Text(
+                'New Supplier',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             )
           : null,
     );
