@@ -23,6 +23,7 @@ import '../../features/salary/salary_types_screen.dart';
 import '../../features/salary/salary_payment_screen.dart';
 import '../../features/expenses/expense_list_screen.dart';
 import '../../features/users/user_list_screen.dart';
+import '../../features/users/sms_log_screen.dart';
 import '../../features/users/invitation_list_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../auth/auth_service.dart';
